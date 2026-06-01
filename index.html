@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiqup Rate Calculator</title>
+<style>
+/* =====================================================
+   RESET & BASE
+   ===================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #2d3561 100%);
+  color: white;
+  padding: 18px 32px 0;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+}
+.header-top {
+  display: flex; align-items: center; gap: 14px;
+  padding-bottom: 16px;
+}
+.header-logo {
+  width: 40px; height: 40px; background: #f9a825;
+  border-radius: 11px; display: flex; align-items: center;
+  justify-content: center; font-size: 20px; font-weight: 900;
+  color: #1a1a2e; flex-shrink: 0;
+}
+header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+header p  { font-size: 13px; opacity: 0.6; margin-top: 2px; }
+
+/* =====================================================
+   TAB NAV
+   ===================================================== */
+.tab-nav {
+  display: flex; gap: 4px;
+  padding-top: 4px;
+}
+.tab-btn {
+  padding: 10px 22px;
+  border: none; border-radius: 10px 10px 0 0;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.6); letter-spacing: 0.2px;
+}
+.tab-btn:hover { background: rgba(255,255,255,0.18); color: white; }
+.tab-btn.active { background: #f0f2f5; color: #1a1a2e; }
+
+/* =====================================================
+   TAB PANELS
+   ===================================================== */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* =====================================================
+   SHARED CARD / LAYOUT
+   ===================================================== */
+.main-grid {
+  display: grid;
+  gap: 24px;
+  padding: 28px 32px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.main-grid-2col { grid-template-columns: 420px 1fr; }
+.main-grid-lastmile { grid-template-columns: 400px 1fr; }
+
+.card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+.card-header {
+  padding: 18px 24px; border-bottom: 1px solid #f0f0f0;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-header .icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.icon-blue   { background: #eff6ff; }
+.icon-green  { background: #f0fdf4; }
+.icon-purple { background: #faf5ff; }
+.icon-teal   { background: #e6fffa; }
+.icon-amber  { background: #fffbeb; }
+.card-header h2 { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+.card-header p  { font-size: 12px; color: #888; margin-top: 1px; }
+.card-body { padding: 20px 24px; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.8px; color: #888;
+  margin: 18px 0 10px; padding-bottom: 6px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.section-label:first-child { margin-top: 0; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.field-row.single { grid-template-columns: 1fr; }
+.field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11.5px; font-weight: 600; color: #555; }
+
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-wrap .prefix {
+  position: absolute; left: 10px; font-size: 12px; color: #999;
+  font-weight: 600; pointer-events: none; white-space: nowrap;
+}
+.input-wrap input {
+  width: 100%; padding: 8px 10px 8px 44px;
+  border: 1.5px solid #e8e8e8; border-radius: 8px;
+  font-size: 13px; color: #1a1a2e; font-weight: 500;
+  transition: border-color 0.2s, box-shadow 0.2s; background: #fafafa;
+}
+.input-wrap input.no-prefix { padding-left: 12px; }
+
+/* ---- Right column layout ---- */
+.right-col { display: flex; flex-direction: column; gap: 20px; }
+
+/* ---- Big order inputs ---- */
+.order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 4px; }
+.order-field { display: flex; flex-direction: column; gap: 5px; }
+.order-field label {
+  font-size: 12px; font-weight: 700; color: #444;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.order-field .big-input {
+  padding: 13px 14px 13px 52px;
+  border: 2px solid #e8e8e8; border-radius: 10px;
+  font-size: 20px; font-weight: 700; color: #1a1a2e; width: 100%;
+  transition: border-color 0.2s; background: #fafafa;
+}
+.order-field .input-wrap .prefix { font-size: 14px; color: #bbb; }
+
+/* ---- Toggle group ---- */
+.toggle-group {
+  display: flex; background: #f5f5f5; border-radius: 10px; padding: 4px; gap: 4px;
+}
+.toggle-btn {
+  flex: 1; padding: 10px; border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; background: transparent; color: #888;
+}
+.toggle-btn.active {
+  background: white; color: #1a1a2e; box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+}
+
+/* ---- Check options ---- */
+.options-row { display: flex; gap: 12px; flex-wrap: wrap; padding: 14px 0 4px; }
+.check-option {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 8px 14px; background: #f8f8f8; border-radius: 8px;
+  border: 1.5px solid #ebebeb; transition: all 0.2s; user-select: none;
+}
+.check-box {
+  width: 18px; height: 18px; border: 2px solid #d0d0d0; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; background: white; flex-shrink: 0;
+}
+.check-option.checked .check-box::after {
+  content: '✓'; color: white; font-size: 11px; font-weight: 800;
+}
+.check-option span { font-size: 13px; font-weight: 600; color: #444; }
+
+/* ---- Breakdown list ---- */
+.breakdown-list { list-style: none; }
+.breakdown-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid #f8f8f8; font-size: 14px;
+}
+.breakdown-item:last-child { border-bottom: none; }
+.breakdown-item .item-label { color: #555; display: flex; align-items: center; gap: 6px; }
+.breakdown-item .item-label .tag {
+  font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;
+  background: #fce4e4; color: #c0392b;
+}
+.breakdown-item .amount { font-weight: 700; color: #1a1a2e; font-size: 14px; }
+.breakdown-item .amount.zero { color: #bbb; }
+.item-sub { font-size: 11px; color: #aaa; margin-top: 1px; }
+
+.subtotal-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0 6px; border-top: 1px dashed #e0e0e0; margin-top: 6px;
+}
+.subtotal-row .lbl { font-size: 13px; color: #888; font-weight: 600; }
+.subtotal-row .amt { font-size: 15px; font-weight: 700; color: #555; }
+
+.total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 0 4px; border-top: 2px solid #1a1a2e; margin-top: 8px;
+}
+.total-row .total-label { font-size: 16px; font-weight: 800; color: #1a1a2e; }
+
+.no-calc { text-align: center; padding: 40px 20px; color: #bbb; }
+.no-calc .icon { font-size: 40px; margin-bottom: 10px; }
+.no-calc p { font-size: 14px; }
+
+.warn-box {
+  margin-top: 12px; padding: 10px 14px; background: #fff3cd;
+  border-radius: 8px; font-size: 12px; color: #856404; line-height: 1.6;
+}
+
+/* =====================================================
+   FULFILMENT TAB — accent: indigo #6366f1
+   ===================================================== */
+#tab-fulfilment .input-wrap input:focus {
+  outline: none; border-color: #6366f1; background: white;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.08);
+}
+#tab-fulfilment .order-field .big-input:focus { outline: none; border-color: #6366f1; background: white; }
+#tab-fulfilment .check-option:hover { border-color: #c7c7ff; background: #f5f5ff; }
+#tab-fulfilment .check-option.checked .check-box { background: #6366f1; border-color: #6366f1; }
+#tab-fulfilment .check-option.checked span { color: #6366f1; }
+#tab-fulfilment .save-btn {
+  width: 100%; margin-top: 18px; padding: 11px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white; border: none; border-radius: 10px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+#tab-fulfilment .save-btn:hover { opacity: 0.92; }
+#tab-fulfilment .calc-btn {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #e94560, #c0392b);
+  color: white; border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s; margin-top: 6px;
+}
+#tab-fulfilment .calc-btn:hover { opacity: 0.92; }
+#tab-fulfilment .total-row .total-amount { font-size: 26px; font-weight: 800; color: #6366f1; }
+#tab-fulfilment .storage-result {
+  background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+  border-radius: 10px; padding: 14px 16px; margin-top: 12px; display: none;
+}
+#tab-fulfilment .storage-result.visible { display: block; }
+#tab-fulfilment .storage-result .s-label { font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+#tab-fulfilment .storage-result .s-value { font-size: 22px; font-weight: 800; color: #6366f1; }
+#tab-fulfilment .storage-result .s-breakdown { font-size: 12px; color: #888; margin-top: 6px; line-height: 1.6; }
+
+/* =====================================================
+   LAST MILE TAB — accent: teal #00b4d8
+   ===================================================== */
+#tab-lastmile .input-wrap input:focus {
+  outline: none; border-color: #00b4d8; background: white;
+  box-shadow: 0 0 0 3px rgba(0,180,216,0.1);
+}
+#tab-lastmile .order-field .big-input:focus { outline: none; border-color: #00b4d8; background: white; }
+#tab-lastmile .check-option:hover { border-color: #b2ebf2; background: #f0fdff; }
+#tab-lastmile .check-option.checked .check-box { background: #00b4d8; border-color: #00b4d8; }
+#tab-lastmile .check-option.checked span { color: #00838f; }
+#tab-lastmile .save-btn {
+  width: 100%; margin-top: 18px; padding: 11px;
+  background: linear-gradient(135deg, #203a43, #2c5364);
+  color: white; border: none; border-radius: 10px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+#tab-lastmile .save-btn:hover { opacity: 0.9; }
+#tab-lastmile .calc-btn {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #00b4d8, #0077b6);
+  color: white; border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s; margin-top: 6px;
+}
+#tab-lastmile .calc-btn:hover { opacity: 0.92; }
+#tab-lastmile .toggle-btn.active.same  { color: #e94560; }
+#tab-lastmile .toggle-btn.active.next  { color: #6366f1; }
+#tab-lastmile .toggle-btn.active.four  { color: #f59e0b; }
+#tab-lastmile .total-row .total-amount { font-size: 28px; font-weight: 800; color: #00b4d8; }
+.delivery-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
+  margin-bottom: 12px;
+}
+.badge-same  { background: #fff0f3; color: #e94560; }
+.badge-next  { background: #f0f0ff; color: #6366f1; }
+.badge-four  { background: #fffbeb; color: #d97706; }
+
+/* =====================================================
+   EXPORT TAB — accent: amber #f9a825
+   ===================================================== */
+#tab-export .selector-strip {
+  background: white; border-radius: 16px; padding: 24px 28px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.06);
+}
+#tab-export .strip-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.8px; color: #aaa; margin-bottom: 16px;
+}
+#tab-export .strip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr auto;
+  gap: 14px; align-items: end;
+}
+#tab-export .sel-field { display: flex; flex-direction: column; gap: 6px; }
+#tab-export .sel-field label {
+  font-size: 11.5px; font-weight: 700; color: #666;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+#tab-export select, #tab-export .weight-input {
+  padding: 11px 14px; border: 2px solid #e8e8e8; border-radius: 10px;
+  font-size: 14px; font-weight: 600; color: #1a1a2e; background: #fafafa;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  padding-right: 32px; cursor: pointer;
+}
+#tab-export .weight-input { background-image: none; padding-right: 42px; }
+#tab-export select:focus, #tab-export .weight-input:focus {
+  outline: none; border-color: #f9a825; background: white;
+  box-shadow: 0 0 0 3px rgba(249,168,37,0.12);
+}
+#tab-export .weight-wrap { position: relative; }
+#tab-export .weight-unit {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 12px; font-weight: 700; color: #bbb; pointer-events: none;
+}
+#tab-export .service-toggle {
+  display: flex; background: #f5f5f5; border-radius: 10px; padding: 4px; gap: 4px;
+}
+#tab-export .svc-btn {
+  flex: 1; padding: 10px 14px; border: none; border-radius: 7px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; background: transparent; color: #aaa; white-space: nowrap;
+}
+#tab-export .svc-btn.active { background: white; color: #1a1a2e; box-shadow: 0 1px 6px rgba(0,0,0,0.1); }
+#tab-export .svc-btn.active.road { color: #16a34a; }
+#tab-export .svc-btn.active.air  { color: #2563eb; }
+#tab-export .calc-btn {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #f9a825, #f57f17);
+  color: #1a1a2e; border: none; border-radius: 10px;
+  font-size: 14px; font-weight: 800; cursor: pointer;
+  transition: all 0.2s; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(249,168,37,0.35);
+}
+#tab-export .calc-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+#tab-export .results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+#tab-export .provider-card {
+  background: white; border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.06);
+  overflow: hidden; border: 2px solid transparent; transition: border-color 0.2s, box-shadow 0.2s;
+}
+#tab-export .provider-card.best {
+  border-color: #f9a825; box-shadow: 0 4px 24px rgba(249,168,37,0.2);
+}
+#tab-export .provider-card.unavailable { opacity: 0.5; }
+#tab-export .provider-header {
+  padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid #f5f5f5;
+}
+#tab-export .provider-name {
+  font-size: 15px; font-weight: 800; color: #1a1a2e;
+  display: flex; align-items: center; gap: 8px;
+}
+#tab-export .provider-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-p1 { background: #6366f1; }
+.dot-p2 { background: #10b981; }
+.dot-p3 { background: #f59e0b; }
+#tab-export .best-badge {
+  font-size: 10px; font-weight: 800; padding: 3px 8px;
+  background: #fef3c7; color: #92400e; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+#tab-export .provider-body { padding: 18px 20px; }
+#tab-export .price-main { font-size: 32px; font-weight: 900; color: #1a1a2e; letter-spacing: -1px; line-height: 1; }
+#tab-export .price-currency { font-size: 16px; font-weight: 700; color: #888; margin-right: 2px; }
+#tab-export .price-sub { font-size: 12px; color: #aaa; margin-top: 4px; }
+#tab-export .breakdown-mini {
+  margin-top: 14px; background: #fafafa; border-radius: 10px; padding: 12px 14px;
+}
+#tab-export .breakdown-mini-row {
+  display: flex; justify-content: space-between;
+  font-size: 12px; padding: 4px 0;
+  border-bottom: 1px solid #f0f0f0; color: #666;
+}
+#tab-export .breakdown-mini-row:last-child { border-bottom: none; }
+#tab-export .breakdown-mini-row .val { font-weight: 700; color: #1a1a2e; }
+#tab-export .breakdown-mini-row .val.extra { color: #e94560; }
+#tab-export .transit-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+}
+.transit-road { background: #dcfce7; color: #16a34a; }
+.transit-air  { background: #dbeafe; color: #2563eb; }
+#tab-export .unavailable-msg { text-align: center; padding: 24px 16px; color: #ccc; }
+#tab-export .unavailable-msg .icon { font-size: 28px; margin-bottom: 6px; }
+#tab-export .unavailable-msg p { font-size: 13px; }
+#tab-export .empty-state {
+  background: white; border-radius: 16px; padding: 56px 40px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+#tab-export .empty-state .icon { font-size: 52px; margin-bottom: 14px; }
+#tab-export .empty-state h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+#tab-export .empty-state p { font-size: 14px; color: #999; max-width: 360px; margin: 0 auto; }
+#tab-export .page-body {
+  max-width: 1100px; margin: 0 auto; padding: 28px 28px; display: flex; flex-direction: column; gap: 20px;
+}
+#tab-export .weight-note {
+  background: white; border-radius: 12px; padding: 14px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  font-size: 12px; color: #888; display: flex; align-items: center; gap: 8px;
+}
+
+/* =====================================================
+   TOAST
+   ===================================================== */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #1a1a2e; color: white; padding: 12px 20px;
+  border-radius: 10px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2); opacity: 0;
+  transform: translateY(10px); transition: all 0.3s;
+  pointer-events: none; z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 960px) {
+  .main-grid-2col, .main-grid-lastmile { grid-template-columns: 1fr; }
+  #tab-export .strip-grid { grid-template-columns: 1fr 1fr; }
+  #tab-export .results-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     HEADER + TAB NAV
+     ===================================================== -->
+<header>
+  <div class="header-top">
+    <div class="header-logo">Q</div>
+    <div>
+      <h1>Quiqup Rate Calculator</h1>
+      <p>Fulfilment · Last Mile · GCC Export — all in one place</p>
+    </div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="fulfilment" onclick="showTab('fulfilment')">📦 Fulfilment</button>
+    <button class="tab-btn" data-tab="lastmile"   onclick="showTab('lastmile')">🚚 Last Mile</button>
+    <button class="tab-btn" data-tab="export"     onclick="showTab('export')">✈️ GCC Export</button>
+  </div>
+</header>
+
+<!-- =====================================================
+     TAB 1 — FULFILMENT
+     ===================================================== -->
+<div id="tab-fulfilment" class="tab-panel active">
+<div class="main-grid main-grid-2col">
+
+  <!-- Rate Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon icon-blue">⚙️</div>
+      <div><h2>Rate Card Settings</h2><p>Edit rates — changes apply to all calculations</p></div>
+    </div>
+    <div class="card-body">
+      <div class="section-label">📦 Receiving & Storage</div>
+      <div class="field-row">
+        <div class="field"><label>Storage / CBM / Month</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_storage_cbm" value="50" min="0" step="0.01"></div></div>
+        <div class="field"><label>Inbound / PCS</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_inbound_pcs" value="0.50" min="0" step="0.01"></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Inbound / CBM</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_inbound_cbm" value="20" min="0" step="0.01"></div></div>
+        <div class="field"><label>Barcode / PCS</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_barcode_pcs" value="0.25" min="0" step="0.01"></div></div>
+      </div>
+
+      <div class="section-label">🚀 Per Order — Thresholds</div>
+      <div class="field-row triple">
+        <div class="field"><label>Max PCS</label>
+          <div class="input-wrap"><input type="number" id="f_r_max_pcs" value="5" min="1" step="1" class="no-prefix"></div></div>
+        <div class="field"><label>Max KG</label>
+          <div class="input-wrap"><input type="number" id="f_r_max_kg" value="30" min="1" step="0.1" class="no-prefix"></div></div>
+        <div class="field"><label>Max Parcels</label>
+          <div class="input-wrap"><input type="number" id="f_r_max_parcels" value="1" min="1" step="1" class="no-prefix"></div></div>
+      </div>
+
+      <div class="section-label">💰 Base Delivery Prices</div>
+      <div class="field-row">
+        <div class="field"><label>Base Price — Same Day</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_base_same" value="25" min="0" step="0.01"></div></div>
+        <div class="field"><label>Base Price — Next Day</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_base_next" value="15" min="0" step="0.01"></div></div>
+      </div>
+
+      <div class="section-label">➕ Extra / Add-on Charges</div>
+      <div class="field-row">
+        <div class="field"><label>Extra KG (above max)</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_extra_kg" value="2" min="0" step="0.01"></div></div>
+        <div class="field"><label>Extra PCS (above max)</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_extra_pcs" value="1" min="0" step="0.01"></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Extra Box (above max parcels)</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_extra_box" value="5" min="0" step="0.01"></div></div>
+        <div class="field"><label>Carton Box Fee</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_box_fee" value="3" min="0" step="0.01"></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Labeling Fee</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_labeling" value="1" min="0" step="0.01"></div></div>
+        <div class="field"><label>Remote Area Fee</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_remote" value="10" min="0" step="0.01"></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Return Fee</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="f_r_return" value="8" min="0" step="0.01"></div></div>
+        <div class="field"><label>COD Fee (% of cash)</label>
+          <div class="input-wrap"><span class="prefix">%</span><input type="number" id="f_r_cod_pct" value="1.5" min="0" step="0.1" max="100"></div></div>
+      </div>
+      <div class="field-row single">
+        <div class="field"><label>Card Payment Fee (% of card amount)</label>
+          <div class="input-wrap"><span class="prefix">%</span><input type="number" id="f_r_card_pct" value="2.0" min="0" step="0.1" max="100"></div></div>
+      </div>
+
+      <div class="section-label">🧾 Tax</div>
+      <div class="field-row single">
+        <div class="field"><label>VAT Rate</label>
+          <div class="input-wrap"><span class="prefix">%</span><input type="number" id="f_r_vat_pct" value="5" min="0" step="0.1" max="100"></div></div>
+      </div>
+
+      <button class="save-btn" onclick="fSaveRates()">💾 Save Rate Card</button>
+    </div>
+  </div>
+
+  <!-- Right: Order + Results + Storage -->
+  <div class="right-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="icon icon-green">🛒</div>
+        <div><h2>Order Details</h2><p>Enter order specifics to calculate charges</p></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Delivery Type</div>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="f_btn_same" onclick="fSetDelivery('same')">⚡ Same Day</button>
+          <button class="toggle-btn" id="f_btn_next" onclick="fSetDelivery('next')">📅 Next Day</button>
+        </div>
+        <div class="section-label" style="margin-top:16px">Order Information</div>
+        <div class="order-grid">
+          <div class="order-field"><label>Number of Parcels</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:16px">📦</span>
+              <input type="number" class="big-input" id="f_o_parcels" placeholder="1" min="1" step="1" oninput="fAutoCalc()"></div></div>
+          <div class="order-field"><label>Weight (KG)</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:16px">⚖️</span>
+              <input type="number" class="big-input" id="f_o_kg" placeholder="0.0" min="0" step="0.1" oninput="fAutoCalc()"></div></div>
+          <div class="order-field"><label>Total PCS</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:16px">🔢</span>
+              <input type="number" class="big-input" id="f_o_pcs" placeholder="1" min="1" step="1" oninput="fAutoCalc()"></div></div>
+          <div class="order-field"><label>Cash Amount (0 if PPD)</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:14px;font-weight:700;color:#bbb">AED</span>
+              <input type="number" class="big-input" id="f_o_cash" placeholder="0" min="0" step="0.01" oninput="fAutoCalc()"></div></div>
+        </div>
+        <div class="section-label">Card Payment Amount (if applicable)</div>
+        <div class="order-grid" style="grid-template-columns:1fr;">
+          <div class="order-field">
+            <div class="input-wrap"><span class="prefix" style="font-size:14px;font-weight:700;color:#bbb">AED</span>
+              <input type="number" class="big-input" id="f_o_card" placeholder="0" min="0" step="0.01" oninput="fAutoCalc()"></div></div>
+        </div>
+        <div class="section-label">Options</div>
+        <div class="options-row">
+          <div class="check-option" id="f_opt_box"    onclick="fToggleOpt(this)"><div class="check-box"></div><span>📦 Carton Box Required</span></div>
+          <div class="check-option" id="f_opt_label"  onclick="fToggleOpt(this)"><div class="check-box"></div><span>🏷️ Labeling Required</span></div>
+          <div class="check-option" id="f_opt_remote" onclick="fToggleOpt(this)"><div class="check-box"></div><span>📍 Remote Area</span></div>
+          <div class="check-option" id="f_opt_return" onclick="fToggleOpt(this)"><div class="check-box"></div><span>↩️ Return Order</span></div>
+          <div class="check-option" id="f_opt_vat"    onclick="fToggleOpt(this)"><div class="check-box"></div><span>🧾 Apply VAT</span></div>
+        </div>
+        <button class="calc-btn" onclick="fCalculate()">Calculate Order Charges →</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <div class="card-header">
+        <div class="icon icon-purple">💵</div>
+        <div><h2>Charge Breakdown</h2><p>Per-order cost summary</p></div>
+      </div>
+      <div class="card-body" id="f_results_body">
+        <div class="no-calc"><div class="icon">🧮</div><p>Fill in order details above and hit <strong>Calculate</strong></p></div>
+      </div>
+    </div>
+
+    <!-- Storage Estimator -->
+    <div class="card">
+      <div class="card-header">
+        <div class="icon icon-blue">🏭</div>
+        <div><h2>Storage Cost Estimator</h2><p>Monthly receiving & storage costs</p></div>
+      </div>
+      <div class="card-body">
+        <div class="field-row triple">
+          <div class="field"><label>CBM Stored</label>
+            <div class="input-wrap"><input type="number" id="f_s_cbm" placeholder="0.0" min="0" step="0.01" class="no-prefix" oninput="fCalcStorage()"></div></div>
+          <div class="field"><label>Units Received (PCS)</label>
+            <div class="input-wrap"><input type="number" id="f_s_pcs" placeholder="0" min="0" step="1" class="no-prefix" oninput="fCalcStorage()"></div></div>
+          <div class="field"><label>CBM Inbound</label>
+            <div class="input-wrap"><input type="number" id="f_s_inbound_cbm" placeholder="0.0" min="0" step="0.01" class="no-prefix" oninput="fCalcStorage()"></div></div>
+        </div>
+        <div class="field-row single">
+          <div class="field"><label>Units Requiring Barcode (PCS)</label>
+            <div class="input-wrap"><input type="number" id="f_s_barcode_pcs" placeholder="0" min="0" step="1" class="no-prefix" oninput="fCalcStorage()"></div></div>
+        </div>
+        <div class="storage-result" id="f_storage_result">
+          <div class="s-label">Estimated Monthly Cost</div>
+          <div class="s-value" id="f_s_total">AED 0.00</div>
+          <div class="s-breakdown" id="f_s_breakdown"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /tab-fulfilment -->
+
+<!-- =====================================================
+     TAB 2 — LAST MILE
+     ===================================================== -->
+<div id="tab-lastmile" class="tab-panel">
+<div class="main-grid main-grid-lastmile">
+
+  <!-- Rate Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon icon-teal">⚙️</div>
+      <div><h2>Rate Card Settings</h2><p>All rates are editable — hit Save to apply</p></div>
+    </div>
+    <div class="card-body">
+      <div class="section-label">📏 Thresholds</div>
+      <div class="field-row">
+        <div class="field"><label>Max Weight (KG)</label>
+          <div class="input-wrap"><input type="number" id="lm_r_max_kg" value="30" min="0.1" step="0.1" class="no-prefix"></div></div>
+        <div class="field"><label>Max Parcels</label>
+          <div class="input-wrap"><input type="number" id="lm_r_max_parcels" value="1" min="1" step="1" class="no-prefix"></div></div>
+      </div>
+      <div class="section-label">🚀 Base Delivery Prices</div>
+      <div class="field-row triple">
+        <div class="field"><label>Same Day</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="lm_r_base_same" value="25" min="0" step="0.01"></div></div>
+        <div class="field"><label>Next Day</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="lm_r_base_next" value="15" min="0" step="0.01"></div></div>
+        <div class="field"><label>4 Hours</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="lm_r_base_four" value="40" min="0" step="0.01"></div></div>
+      </div>
+      <div class="section-label">➕ Extra Charges</div>
+      <div class="field-row">
+        <div class="field"><label>Extra Weight / KG</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="lm_r_extra_kg" value="2" min="0" step="0.01"></div></div>
+        <div class="field"><label>Extra Parcel / Unit</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="lm_r_extra_parcel" value="5" min="0" step="0.01"></div></div>
+      </div>
+      <div class="field-row single">
+        <div class="field"><label>Remote Area Fee (flat)</label>
+          <div class="input-wrap"><span class="prefix">AED</span><input type="number" id="lm_r_remote" value="15" min="0" step="0.01"></div></div>
+      </div>
+      <div class="section-label">💳 Payment Fees</div>
+      <div class="field-row">
+        <div class="field"><label>COD Fee (% of cash)</label>
+          <div class="input-wrap"><span class="prefix">%</span><input type="number" id="lm_r_cod_pct" value="1.5" min="0" step="0.1" max="100"></div></div>
+        <div class="field"><label>Card Payment Fee (%)</label>
+          <div class="input-wrap"><span class="prefix">%</span><input type="number" id="lm_r_card_pct" value="2.0" min="0" step="0.1" max="100"></div></div>
+      </div>
+      <div class="section-label">🧾 Tax</div>
+      <div class="field-row single">
+        <div class="field"><label>VAT Rate</label>
+          <div class="input-wrap"><span class="prefix">%</span><input type="number" id="lm_r_vat_pct" value="5" min="0" step="0.1" max="100"></div></div>
+      </div>
+      <button class="save-btn" onclick="lmSaveRates()">💾 Save Rate Card</button>
+    </div>
+  </div>
+
+  <!-- Right: Order + Results -->
+  <div class="right-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="icon icon-green">🛵</div>
+        <div><h2>Order Details</h2><p>Enter delivery details for instant cost calculation</p></div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Delivery Type</div>
+        <div class="toggle-group">
+          <button class="toggle-btn active same" id="lm_btn_same" onclick="lmSetDelivery('same')">⚡ Same Day</button>
+          <button class="toggle-btn next"        id="lm_btn_next" onclick="lmSetDelivery('next')">📅 Next Day</button>
+          <button class="toggle-btn four"        id="lm_btn_four" onclick="lmSetDelivery('four')">⏱️ 4 Hours</button>
+        </div>
+        <div class="section-label" style="margin-top:16px">Shipment Details</div>
+        <div class="order-grid">
+          <div class="order-field"><label>Number of Parcels</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:16px">📦</span>
+              <input type="number" class="big-input" id="lm_o_parcels" placeholder="1" min="1" step="1" oninput="lmAutoCalc()"></div></div>
+          <div class="order-field"><label>Weight (KG)</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:16px">⚖️</span>
+              <input type="number" class="big-input" id="lm_o_kg" placeholder="0.0" min="0" step="0.1" oninput="lmAutoCalc()"></div></div>
+          <div class="order-field"><label>Cash Amount (0 if PPD)</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:13px;font-weight:700;color:#bbb">AED</span>
+              <input type="number" class="big-input" id="lm_o_cash" placeholder="0" min="0" step="0.01" oninput="lmAutoCalc()"></div></div>
+          <div class="order-field"><label>Card Payment Amount</label>
+            <div class="input-wrap"><span class="prefix" style="font-size:13px;font-weight:700;color:#bbb">AED</span>
+              <input type="number" class="big-input" id="lm_o_card" placeholder="0" min="0" step="0.01" oninput="lmAutoCalc()"></div></div>
+        </div>
+        <div class="section-label">Options</div>
+        <div class="options-row">
+          <div class="check-option" id="lm_opt_remote" onclick="lmToggleOpt(this)"><div class="check-box"></div><span>📍 Remote Area</span></div>
+          <div class="check-option" id="lm_opt_vat"    onclick="lmToggleOpt(this)"><div class="check-box"></div><span>🧾 Apply VAT</span></div>
+        </div>
+        <button class="calc-btn" onclick="lmCalculate()">Calculate Delivery Charges →</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <div class="card-header">
+        <div class="icon icon-purple">💵</div>
+        <div><h2>Charge Breakdown</h2><p>Per-delivery cost summary</p></div>
+      </div>
+      <div class="card-body" id="lm_results_body">
+        <div class="no-calc"><div class="icon">🚚</div><p>Fill in order details above and hit <strong>Calculate</strong></p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /tab-lastmile -->
+
+<!-- =====================================================
+     TAB 3 — GCC EXPORT
+     ===================================================== -->
+<div id="tab-export" class="tab-panel">
+<div class="page-body">
+
+  <!-- Selector Strip -->
+  <div class="selector-strip">
+    <div class="strip-title">📦 Shipment Details</div>
+    <div class="strip-grid">
+      <div class="sel-field">
+        <label>Destination</label>
+        <select id="sel_dest">
+          <option value="">— Select Country —</option>
+          <option value="KSA">🇸🇦 Saudi Arabia (KSA)</option>
+          <option value="Oman">🇴🇲 Oman</option>
+          <option value="Qatar">🇶🇦 Qatar</option>
+          <option value="Bahrain">🇧🇭 Bahrain</option>
+          <option value="Kuwait">🇰🇼 Kuwait</option>
+        </select>
+      </div>
+      <div class="sel-field">
+        <label>Service Type</label>
+        <div class="service-toggle">
+          <button class="svc-btn active road" id="btn_road" onclick="exSetService('road')">🚛 By Road</button>
+          <button class="svc-btn air"         id="btn_air"  onclick="exSetService('air')">✈️ By Air</button>
+        </div>
+      </div>
+      <div class="sel-field" id="carrier-field">
+        <label>Carrier</label>
+        <select id="sel_carrier">
+          <option value="all">🔄 Compare All Carriers</option>
+          <option value="p1">Aramex</option>
+          <option value="p2">DHL</option>
+          <option value="p3">Naqel</option>
+        </select>
+      </div>
+      <div class="sel-field">
+        <label>Actual Weight</label>
+        <div class="weight-wrap">
+          <input type="number" class="weight-input" id="inp_weight" placeholder="0.0" min="0.1" step="0.1">
+          <span class="weight-unit">KG</span>
+        </div>
+      </div>
+      <div class="sel-field">
+        <label>Declared Value (AED)</label>
+        <div class="weight-wrap">
+          <input type="number" class="weight-input" id="inp_value" placeholder="0.00" min="0" step="0.01">
+          <span class="weight-unit">AED</span>
+        </div>
+      </div>
+      <button class="calc-btn" onclick="exCalculate()">Get Rates →</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="ex_results_area">
+    <div class="empty-state">
+      <div class="icon">🗺️</div>
+      <h3>Select your shipment details</h3>
+      <p>Choose a destination, service type, and enter the weight to compare rates across all carriers.</p>
+    </div>
+  </div>
+
+  <div class="weight-note">
+    ℹ️ Rates are charged per actual weight (KG). Carrier-specific minimum weight and surcharge rules apply automatically.
+  </div>
+</div>
+</div><!-- /tab-export -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================================================
+//  SHARED UTILITIES
+// =====================================================
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector('.tab-btn[data-tab="' + name + '"]').classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function fmt(n) { return 'AED ' + n.toFixed(2); }
+function fmtN(n) { return n.toFixed(2); }
+
+// =====================================================
+//  TAB 1 — FULFILMENT
+// =====================================================
+let f_deliveryType = 'same';
+
+function fGetRates() {
+  return {
+    storage_cbm: parseFloat(document.getElementById('f_r_storage_cbm').value) || 0,
+    inbound_pcs: parseFloat(document.getElementById('f_r_inbound_pcs').value) || 0,
+    inbound_cbm: parseFloat(document.getElementById('f_r_inbound_cbm').value) || 0,
+    barcode_pcs: parseFloat(document.getElementById('f_r_barcode_pcs').value) || 0,
+    max_pcs:     parseInt(document.getElementById('f_r_max_pcs').value) || 1,
+    max_kg:      parseFloat(document.getElementById('f_r_max_kg').value) || 1,
+    max_parcels: parseInt(document.getElementById('f_r_max_parcels').value) || 1,
+    base_same:   parseFloat(document.getElementById('f_r_base_same').value) || 0,
+    base_next:   parseFloat(document.getElementById('f_r_base_next').value) || 0,
+    extra_kg:    parseFloat(document.getElementById('f_r_extra_kg').value) || 0,
+    extra_pcs:   parseFloat(document.getElementById('f_r_extra_pcs').value) || 0,
+    extra_box:   parseFloat(document.getElementById('f_r_extra_box').value) || 0,
+    box_fee:     parseFloat(document.getElementById('f_r_box_fee').value) || 0,
+    labeling:    parseFloat(document.getElementById('f_r_labeling').value) || 0,
+    remote:      parseFloat(document.getElementById('f_r_remote').value) || 0,
+    return_fee:  parseFloat(document.getElementById('f_r_return').value) || 0,
+    cod_pct:     parseFloat(document.getElementById('f_r_cod_pct').value) || 0,
+    card_pct:    parseFloat(document.getElementById('f_r_card_pct').value) || 0,
+    vat_pct:     parseFloat(document.getElementById('f_r_vat_pct').value) || 0,
+  };
+}
+
+function fSetDelivery(type) {
+  f_deliveryType = type;
+  document.getElementById('f_btn_same').classList.toggle('active', type === 'same');
+  document.getElementById('f_btn_next').classList.toggle('active', type === 'next');
+  fAutoCalc();
+}
+
+function fToggleOpt(el) { el.classList.toggle('checked'); fAutoCalc(); }
+function fAutoCalc() { if (parseFloat(document.getElementById('f_o_parcels').value) > 0) fCalculate(); }
+function fSaveRates() { showToast('✅ Rate card saved!'); fAutoCalc(); }
+
+function fCalculate() {
+  const r = fGetRates();
+  const parcels = parseInt(document.getElementById('f_o_parcels').value) || 0;
+  const kg      = parseFloat(document.getElementById('f_o_kg').value) || 0;
+  const pcs     = parseInt(document.getElementById('f_o_pcs').value) || 0;
+  const cash    = parseFloat(document.getElementById('f_o_cash').value) || 0;
+  const card    = parseFloat(document.getElementById('f_o_card').value) || 0;
+
+  const boxRequired   = document.getElementById('f_opt_box').classList.contains('checked');
+  const labelRequired = document.getElementById('f_opt_label').classList.contains('checked');
+  const remoteArea    = document.getElementById('f_opt_remote').classList.contains('checked');
+  const isReturn      = document.getElementById('f_opt_return').classList.contains('checked');
+  const applyVat      = document.getElementById('f_opt_vat').classList.contains('checked');
+
+  if (parcels === 0) { showToast('⚠️ Please enter number of parcels'); return; }
+
+  const basePrice    = f_deliveryType === 'same' ? r.base_same : r.base_next;
+  const extraKgQty   = Math.max(0, kg - r.max_kg);
+  const extraKgCost  = extraKgQty * r.extra_kg;
+  const extraPcsQty  = Math.max(0, pcs - r.max_pcs);
+  const extraPcsCost = extraPcsQty * r.extra_pcs;
+  const extraBoxQty  = Math.max(0, parcels - r.max_parcels);
+  const extraBoxCost = extraBoxQty * r.extra_box;
+  const cartonCost   = boxRequired ? r.box_fee * parcels : 0;
+  const labelCost    = labelRequired ? r.labeling * pcs : 0;
+  const remoteCost   = remoteArea ? r.remote : 0;
+  const returnCost   = isReturn ? r.return_fee : 0;
+  const codCost      = cash > 0 ? (cash * r.cod_pct / 100) : 0;
+  const cardCost     = card > 0 ? (card * r.card_pct / 100) : 0;
+  const subtotal     = basePrice + extraKgCost + extraPcsCost + extraBoxCost + cartonCost + labelCost + remoteCost + returnCost + codCost + cardCost;
+  const vatCost      = applyVat ? (subtotal * r.vat_pct / 100) : 0;
+  const total        = subtotal + vatCost;
+
+  const items = [
+    { label: `Base Delivery (${f_deliveryType === 'same' ? 'Same Day' : 'Next Day'})`, amount: basePrice, tag: null },
+    { label: 'Extra KG',      sub: extraKgQty > 0 ? `${extraKgQty.toFixed(1)} kg × AED ${r.extra_kg}` : '', amount: extraKgCost,  tag: extraKgQty > 0 ? 'extra' : null },
+    { label: 'Extra PCS',     sub: extraPcsQty > 0 ? `${extraPcsQty} pcs × AED ${r.extra_pcs}` : '',     amount: extraPcsCost, tag: extraPcsQty > 0 ? 'extra' : null },
+    { label: 'Extra Parcels', sub: extraBoxQty > 0 ? `${extraBoxQty} × AED ${r.extra_box}` : '',          amount: extraBoxCost, tag: extraBoxQty > 0 ? 'extra' : null },
+    { label: 'Carton Box Fee',sub: boxRequired ? `${parcels} parcel(s) × AED ${r.box_fee}` : '',           amount: cartonCost },
+    { label: 'Labeling',      sub: labelRequired ? `${pcs} pcs × AED ${r.labeling}` : '',                 amount: labelCost },
+    { label: 'Remote Area Fee',sub: '', amount: remoteCost },
+    { label: 'Return Fee',    sub: '', amount: returnCost },
+    { label: 'COD Fee',       sub: cash > 0 ? `${r.cod_pct}% of AED ${cash.toFixed(2)}` : 'No cash payment', amount: codCost },
+    { label: 'Card Payment Fee', sub: card > 0 ? `${r.card_pct}% of AED ${card.toFixed(2)}` : 'No card payment', amount: cardCost },
+    { label: 'VAT',           sub: applyVat ? `${r.vat_pct}% of subtotal AED ${subtotal.toFixed(2)}` : 'Not applied', amount: vatCost, divider: true },
+  ];
+
+  let html = '<ul class="breakdown-list">';
+  items.forEach(item => {
+    const isZero = item.amount === 0;
+    const tagHtml = item.tag === 'extra' && !isZero ? '<span class="tag">EXTRA</span>' : '';
+    const subHtml = item.sub && !isZero ? `<br><small style="color:#aaa;font-size:11px">${item.sub}</small>` : '';
+    const divStyle = item.divider ? 'border-top:2px dashed #e8e8e8;margin-top:6px;padding-top:14px;' : '';
+    html += `<li class="breakdown-item" style="${divStyle}">
+      <span class="item-label">${tagHtml} ${item.label}${subHtml}</span>
+      <span class="amount ${isZero ? 'zero' : ''}">${isZero ? '—' : fmt(item.amount)}</span>
+    </li>`;
+  });
+  html += '</ul>';
+  html += `<div class="total-row"><span class="total-label">Total Per Order</span><span class="total-amount">${fmt(total)}</span></div>`;
+
+  if (kg > r.max_kg || pcs > r.max_pcs || parcels > r.max_parcels) {
+    html += `<div class="warn-box">⚠️ Order exceeds threshold(s):
+      ${kg > r.max_kg ? `<strong>${kg}kg</strong> vs max ${r.max_kg}kg ` : ''}
+      ${pcs > r.max_pcs ? `<strong>${pcs} pcs</strong> vs max ${r.max_pcs} pcs ` : ''}
+      ${parcels > r.max_parcels ? `<strong>${parcels} parcels</strong> vs max ${r.max_parcels} ` : ''}
+    </div>`;
+  }
+  document.getElementById('f_results_body').innerHTML = html;
+}
+
+function fCalcStorage() {
+  const r = fGetRates();
+  const cbm        = parseFloat(document.getElementById('f_s_cbm').value) || 0;
+  const pcs        = parseFloat(document.getElementById('f_s_pcs').value) || 0;
+  const inboundCbm = parseFloat(document.getElementById('f_s_inbound_cbm').value) || 0;
+  const barcodePcs = parseFloat(document.getElementById('f_s_barcode_pcs').value) || 0;
+  const storageCost    = cbm * r.storage_cbm;
+  const inboundPcsCost = pcs * r.inbound_pcs;
+  const inboundCbmCost = inboundCbm * r.inbound_cbm;
+  const barcodeCost    = barcodePcs * r.barcode_pcs;
+  const total = storageCost + inboundPcsCost + inboundCbmCost + barcodeCost;
+  const el = document.getElementById('f_storage_result');
+  el.classList.add('visible');
+  document.getElementById('f_s_total').textContent = fmt(total);
+  document.getElementById('f_s_breakdown').innerHTML =
+    `Storage: ${cbm} CBM × AED ${r.storage_cbm} = <strong>${fmt(storageCost)}</strong><br>
+     Inbound (PCS): ${pcs} × AED ${r.inbound_pcs} = <strong>${fmt(inboundPcsCost)}</strong><br>
+     Inbound (CBM): ${inboundCbm} × AED ${r.inbound_cbm} = <strong>${fmt(inboundCbmCost)}</strong><br>
+     Barcode: ${barcodePcs} pcs × AED ${r.barcode_pcs} = <strong>${fmt(barcodeCost)}</strong>`;
+}
+
+// =====================================================
+//  TAB 2 — LAST MILE
+// =====================================================
+let lm_deliveryType = 'same';
+
+function lmGetRates() {
+  return {
+    max_kg:       parseFloat(document.getElementById('lm_r_max_kg').value)       || 0,
+    max_parcels:  parseInt(document.getElementById('lm_r_max_parcels').value)    || 1,
+    base_same:    parseFloat(document.getElementById('lm_r_base_same').value)    || 0,
+    base_next:    parseFloat(document.getElementById('lm_r_base_next').value)    || 0,
+    base_four:    parseFloat(document.getElementById('lm_r_base_four').value)    || 0,
+    extra_kg:     parseFloat(document.getElementById('lm_r_extra_kg').value)     || 0,
+    extra_parcel: parseFloat(document.getElementById('lm_r_extra_parcel').value) || 0,
+    remote:       parseFloat(document.getElementById('lm_r_remote').value)       || 0,
+    cod_pct:      parseFloat(document.getElementById('lm_r_cod_pct').value)      || 0,
+    card_pct:     parseFloat(document.getElementById('lm_r_card_pct').value)     || 0,
+    vat_pct:      parseFloat(document.getElementById('lm_r_vat_pct').value)      || 0,
+  };
+}
+
+function lmSetDelivery(type) {
+  lm_deliveryType = type;
+  ['same','next','four'].forEach(t => document.getElementById('lm_btn_' + t).classList.remove('active'));
+  document.getElementById('lm_btn_' + type).classList.add('active');
+  lmAutoCalc();
+}
+
+function lmToggleOpt(el) { el.classList.toggle('checked'); lmAutoCalc(); }
+function lmAutoCalc() {
+  const p = parseFloat(document.getElementById('lm_o_parcels').value);
+  const k = parseFloat(document.getElementById('lm_o_kg').value);
+  if (p > 0 || k > 0) lmCalculate();
+}
+function lmSaveRates() { showToast('✅ Rate card saved!'); lmAutoCalc(); }
+
+function lmCalculate() {
+  const r = lmGetRates();
+  const parcels = parseInt(document.getElementById('lm_o_parcels').value)   || 0;
+  const kg      = parseFloat(document.getElementById('lm_o_kg').value)      || 0;
+  const cash    = parseFloat(document.getElementById('lm_o_cash').value)    || 0;
+  const card    = parseFloat(document.getElementById('lm_o_card').value)    || 0;
+  const remoteArea = document.getElementById('lm_opt_remote').classList.contains('checked');
+  const applyVat   = document.getElementById('lm_opt_vat').classList.contains('checked');
+
+  if (parcels === 0 && kg === 0) { showToast('⚠️ Please enter parcels or weight'); return; }
+
+  const baseMap   = { same: r.base_same, next: r.base_next, four: r.base_four };
+  const basePrice = baseMap[lm_deliveryType];
+  const extraKgQty      = Math.max(0, kg - r.max_kg);
+  const extraKgCost     = extraKgQty * r.extra_kg;
+  const extraParcelQty  = Math.max(0, parcels - r.max_parcels);
+  const extraParcelCost = extraParcelQty * r.extra_parcel;
+  const remoteCost = remoteArea ? r.remote : 0;
+  const codCost    = cash > 0 ? (cash * r.cod_pct / 100) : 0;
+  const cardCost   = card > 0 ? (card * r.card_pct / 100) : 0;
+  const subtotal   = basePrice + extraKgCost + extraParcelCost + remoteCost + codCost + cardCost;
+  const vatCost    = applyVat ? (subtotal * r.vat_pct / 100) : 0;
+  const total      = subtotal + vatCost;
+
+  const badgeMap = {
+    same: `<span class="delivery-badge badge-same">⚡ Same Day Delivery</span>`,
+    next: `<span class="delivery-badge badge-next">📅 Next Day Delivery</span>`,
+    four: `<span class="delivery-badge badge-four">⏱️ 4-Hour Delivery</span>`,
+  };
+
+  const rows = [
+    { label: 'Base Delivery Price', sub: '', amount: basePrice },
+    { label: 'Extra Weight',   sub: extraKgQty > 0 ? `${extraKgQty.toFixed(1)} kg × AED ${r.extra_kg}` : `Within ${r.max_kg} kg limit`, amount: extraKgCost, extra: extraKgQty > 0 },
+    { label: 'Extra Parcels',  sub: extraParcelQty > 0 ? `${extraParcelQty} × AED ${r.extra_parcel}` : `Within ${r.max_parcels} parcel limit`, amount: extraParcelCost, extra: extraParcelQty > 0 },
+    { label: 'Remote Area Fee',sub: remoteArea ? 'Applied' : 'Not applicable', amount: remoteCost },
+    { label: 'COD Fee',        sub: cash > 0 ? `${r.cod_pct}% of AED ${cash.toFixed(2)}` : 'No cash payment', amount: codCost },
+    { label: 'Card Payment Fee', sub: card > 0 ? `${r.card_pct}% of AED ${card.toFixed(2)}` : 'No card payment', amount: cardCost },
+  ];
+
+  let html = badgeMap[lm_deliveryType] + '<ul class="breakdown-list">';
+  rows.forEach(row => {
+    const isZero = row.amount === 0;
+    const tagHtml = row.extra ? '<span class="tag">EXTRA</span>' : '';
+    html += `<li class="breakdown-item">
+      <div class="item-label" style="flex-direction:column;align-items:flex-start;">
+        <span>${tagHtml} ${row.label}</span>
+        ${row.sub ? `<span class="item-sub">${row.sub}</span>` : ''}
+      </div>
+      <span class="amount ${isZero ? 'zero' : ''}">${isZero ? '—' : fmt(row.amount)}</span>
+    </li>`;
+  });
+  html += '</ul>';
+  html += `<div class="subtotal-row"><span class="lbl">Subtotal</span><span class="amt">${fmt(subtotal)}</span></div>`;
+  if (applyVat) html += `<div class="subtotal-row" style="padding-top:6px;padding-bottom:4px;"><span class="lbl">VAT (${r.vat_pct}%)</span><span class="amt">${fmt(vatCost)}</span></div>`;
+  html += `<div class="total-row"><span class="total-label">Total</span><span class="total-amount">${fmt(total)}</span></div>`;
+  const warns = [];
+  if (kg > r.max_kg) warns.push(`Weight <strong>${kg} kg</strong> exceeds max ${r.max_kg} kg`);
+  if (parcels > r.max_parcels) warns.push(`<strong>${parcels} parcels</strong> exceed max ${r.max_parcels}`);
+  if (warns.length) html += `<div class="warn-box">⚠️ ${warns.join('<br>')}</div>`;
+  document.getElementById('lm_results_body').innerHTML = html;
+}
+
+// =====================================================
+//  TAB 3 — GCC EXPORT
+// =====================================================
+const CARRIERS = {
+  p1: { name: 'Aramex', dot: 'dot-p1', color: '#6366f1' },
+  p2: { name: 'DHL',    dot: 'dot-p2', color: '#10b981' },
+  p3: { name: 'Naqel',  dot: 'dot-p3', color: '#f59e0b' },
+};
+
+const DESTINATIONS = {
+  KSA:     { label: 'Saudi Arabia', flag: '🇸🇦' },
+  Oman:    { label: 'Oman',         flag: '🇴🇲' },
+  Qatar:   { label: 'Qatar',        flag: '🇶🇦' },
+  Bahrain: { label: 'Bahrain',      flag: '🇧🇭' },
+  Kuwait:  { label: 'Kuwait',       flag: '🇰🇼' },
+};
+
+const FX = { USD: 3.67, SAR: 0.98, KWD: 12.23, QAR: 1.01, BHD: 9.74, OMR: 9.54 };
+
+const CUSTOMS_RULES = {
+  KSA: {
+    vatPct: 15, thresholdAED: 266 * 3.67, dutyPct: 5,
+    carriers: {
+      p1: { ksaDeclarationFee: true, ksaProcessing: true, hvExport: true },
+      p2: { ksaDeclarationFee: true, ksaProcessing: true, hvExport: true },
+      p3: { boeAED: 15 * 0.98, boeLabel: 'Clearance fee (15 SAR)', ddp: true, naqelDDP: true },
+    },
+  },
+  Kuwait: {
+    vatPct: 0, thresholdAED: 330 * 3.67, dutyPct: 5,
+    carriers: {
+      p1: { boeAED: 1  * 12.23, boeLabel: 'BOE fee (1 KWD)',  hvExport: true },
+      p2: { boeAED: 2  * 12.23, boeLabel: 'BOE fee (2 KWD)',  hvExport: true },
+      p3: { boeAED: 2  * 12.23, boeLabel: 'BOE fee (2 KWD)',  ddp: true, naqelDDP: true },
+    },
+  },
+  Bahrain: {
+    vatPct: 10, thresholdAED: 770 * 3.67, dutyPct: 5,
+    carriers: {
+      p1: { boeAED: 5   * 9.74, boeLabel: 'BOE fee (5 BHD)',   boeHighValueOnly: true, hvExport: true },
+      p2: { boeAED: 3.5 * 9.74, boeLabel: 'BOE fee (3.5 BHD)', boeHighValueOnly: true, hvExport: true },
+      p3: { boeAED: 0,           boeLabel: '',                   ddp: true, naqelDDP: true },
+    },
+  },
+  Qatar: {
+    vatPct: 0, thresholdAED: 272 * 3.67, dutyPct: 5,
+    carriers: {
+      p1: { boeAED: 20 * 1.01, boeLabel: 'Clearance fee (20 QAR)', qatarSecurity: true, hvExport: true },
+      p2: { boeAED: 20 * 1.01, boeLabel: 'Clearance fee (20 QAR)', hvExport: true },
+      p3: { boeAED: 23 * 1.01, boeLabel: 'Clearance fee (23 QAR)', ddp: true, naqelDDP: true },
+    },
+  },
+  Oman: {
+    vatPct: 5, thresholdLowAED: 259 * 3.67, thresholdHighAED: 777 * 3.67, dutyPct: 5,
+    carriers: {
+      p1: { boeAED: 15 * 9.54, boeLabel: 'BOE fee (15 OMR)', tra: true, hvExport: true },
+      p2: { boeAED: 15 * 9.54, boeLabel: 'BOE fee (15 OMR)', hvExport: true },
+      p3: null,
+    },
+  },
+};
+
+function getHVExportCharge(pid, declaredAED) {
+  if (pid === 'p3') return 0;
+  const threshold = pid === 'p2' ? 3000 : 1000;
+  if (declaredAED < threshold) return 0;
+  if (declaredAED < 3000)  return 15;
+  if (declaredAED < 15000) return 25;
+  return 85;
+}
+
+function computeCustoms(dest, pid, declaredAED, freightTotal) {
+  const rules = CUSTOMS_RULES[dest];
+  if (!rules) return null;
+  const carrier = rules.carriers ? rules.carriers[pid] : null;
+  if (!carrier) return null;
+
+  const items = [];
+  let total = 0;
+  const isDDP = carrier.ddp === true;
+
+  let isAboveThreshold = false, isAboveHighThreshold = false;
+  if (dest === 'Oman') {
+    isAboveThreshold     = declaredAED >= rules.thresholdLowAED;
+    isAboveHighThreshold = declaredAED >= rules.thresholdHighAED;
+  } else {
+    isAboveThreshold = declaredAED >= rules.thresholdAED;
+  }
+
+  // 1. Duty
+  let dutyAED = 0;
+  if (isAboveThreshold) {
+    dutyAED = declaredAED * (rules.dutyPct / 100);
+    items.push({ label: `Import Duty (${rules.dutyPct}% × AED ${declaredAED.toFixed(2)})`, amount: dutyAED, type: 'duty' });
+    total += dutyAED;
+  }
+
+  // 2. VAT
+  let vatAED = 0;
+  if (rules.vatPct > 0) {
+    const vatBase = declaredAED + dutyAED;
+    vatAED = vatBase * (rules.vatPct / 100);
+    items.push({ label: `VAT ${rules.vatPct}% (on goods${dutyAED > 0 ? ' + duty' : ''})`, amount: vatAED, type: 'vat' });
+    total += vatAED;
+  }
+
+  // 3. BOE
+  const boeApplies = carrier.boeAED &&
+    ((dest !== 'Oman' && !carrier.boeHighValueOnly) ||
+     (carrier.boeHighValueOnly && isAboveThreshold) ||
+     (dest === 'Oman' && isAboveHighThreshold));
+  if (boeApplies) {
+    items.push({ label: carrier.boeLabel, amount: carrier.boeAED, type: 'fee' });
+    total += carrier.boeAED;
+  }
+
+  // 4. KSA Declaration processing fee
+  if (dest === 'KSA' && carrier.ksaDeclarationFee && declaredAED > 0) {
+    const declSAR    = declaredAED / FX.SAR;
+    const declFeeSAR = Math.min(Math.max(declSAR * 0.0015, 15), 500);
+    const declFeeAED = declFeeSAR * FX.SAR;
+    items.push({ label: `KSA Declaration fee (0.15% of value, min 15–max 500 SAR = ${declFeeSAR.toFixed(2)} SAR)`, amount: declFeeAED, type: 'fee' });
+    total += declFeeAED;
+  }
+
+  // 5. KSA BOE tiers
+  if (dest === 'KSA' && carrier.ksaProcessing && dutyAED > 0) {
+    const dutySAR = dutyAED / FX.SAR;
+    const boeSAR  = dutySAR < 500 ? 30 : dutySAR < 2000 ? 70 : 120;
+    const boeAED  = boeSAR * FX.SAR;
+    items.push({ label: `KSA BOE / Other charges (duties ${dutySAR.toFixed(0)} SAR → ${boeSAR} SAR tier)`, amount: boeAED, type: 'fee' });
+    total += boeAED;
+  }
+
+  // 6. Qatar Security (Aramex)
+  if (dest === 'Qatar' && pid === 'p1' && carrier.qatarSecurity) {
+    items.push({ label: 'Qatar Security Charge (flat)', amount: 0.39, type: 'fee' });
+    total += 0.39;
+  }
+
+  // 7. Oman TRA (Aramex: 6% of freight)
+  if (dest === 'Oman' && pid === 'p1' && carrier.tra) {
+    const traAED = freightTotal * 0.06;
+    items.push({ label: 'Oman TRA Regulation (6% of freight)', amount: traAED, type: 'surcharge' });
+    total += traAED;
+  }
+
+  // 8. Naqel DDP charge for high-value
+  if (carrier.naqelDDP && isAboveThreshold && declaredAED > 0) {
+    const naqelDDPCharge = Math.max(40, declaredAED * 0.02);
+    items.push({ label: `Naqel DDP charge (max of AED 40 or 2% of value)`, amount: naqelDDPCharge, type: 'fee' });
+    total += naqelDDPCharge;
+  }
+
+  // 9. High-value export charge (UAE origin)
+  if (carrier.hvExport && declaredAED > 0) {
+    const hvCharge = getHVExportCharge(pid, declaredAED);
+    if (hvCharge > 0) {
+      const hvLabel = pid === 'p1' ? 'High-value export charge (Aramex)' : 'High-value export charge (DHL)';
+      items.push({ label: hvLabel, amount: hvCharge, type: 'export' });
+      total += hvCharge;
+    }
+  }
+
+  const thresholdAED = dest === 'Oman' ? rules.thresholdLowAED : rules.thresholdAED;
+  return { items, total, isDDP, isAboveThreshold, vatPct: rules.vatPct, thresholdAED };
+}
+
+// ----- Rate data -----
+const NA = { available: false };
+
+const naqelBreaks = {
+  KSA:     [{upTo:0.5,price:32.81},{upTo:1,price:37.50},{upTo:1.5,price:42.19},{upTo:2,price:46.88},{upTo:2.5,price:53.13},{upTo:3,price:59.38},{upTo:3.5,price:65.63},{upTo:4,price:71.88},{upTo:4.5,price:78.13},{upTo:5,price:84.38},{upTo:5.5,price:90.63},{upTo:6,price:96.88},{upTo:6.5,price:103.13},{upTo:7,price:109.38},{upTo:7.5,price:115.63},{upTo:8,price:121.88},{upTo:8.5,price:128.13},{upTo:9,price:134.38},{upTo:9.5,price:140.63},{upTo:10,price:146.88}],
+  Bahrain: [{upTo:0.5,price:32.81},{upTo:1,price:37.50},{upTo:1.5,price:42.19},{upTo:2,price:46.88},{upTo:2.5,price:53.13},{upTo:3,price:59.38},{upTo:3.5,price:65.63},{upTo:4,price:71.88},{upTo:4.5,price:78.13},{upTo:5,price:84.38},{upTo:5.5,price:90.63},{upTo:6,price:96.88},{upTo:6.5,price:103.13},{upTo:7,price:109.38},{upTo:7.5,price:115.63},{upTo:8,price:121.88},{upTo:8.5,price:128.13},{upTo:9,price:134.38},{upTo:9.5,price:140.63},{upTo:10,price:146.88}],
+  Kuwait:  [{upTo:0.5,price:34.38},{upTo:1,price:39.06},{upTo:1.5,price:43.75},{upTo:2,price:48.44},{upTo:2.5,price:56.25},{upTo:3,price:64.06},{upTo:3.5,price:71.88},{upTo:4,price:79.69},{upTo:4.5,price:87.50},{upTo:5,price:95.31},{upTo:5.5,price:103.13},{upTo:6,price:110.94},{upTo:6.5,price:118.75},{upTo:7,price:126.56},{upTo:7.5,price:134.38},{upTo:8,price:142.19},{upTo:8.5,price:150.00},{upTo:9,price:157.81},{upTo:9.5,price:165.63},{upTo:10,price:173.44}],
+  Qatar:   [{upTo:0.5,price:34.38},{upTo:1,price:39.06},{upTo:1.5,price:43.75},{upTo:2,price:50.00},{upTo:2.5,price:57.81},{upTo:3,price:65.63},{upTo:3.5,price:73.44},{upTo:4,price:81.25},{upTo:4.5,price:89.06},{upTo:5,price:96.88},{upTo:5.5,price:104.69},{upTo:6,price:112.50},{upTo:6.5,price:120.31},{upTo:7,price:128.13},{upTo:7.5,price:135.94},{upTo:8,price:143.75},{upTo:8.5,price:151.56},{upTo:9,price:159.38},{upTo:9.5,price:167.19},{upTo:10,price:175.00}],
+};
+
+function naqelAirEntry(dest, additionalPerStep, transitDays) {
+  return { available: true, weightStep: 0.5, minWeight: 0.5, weightBreaks: naqelBreaks[dest], additionalPerStep, fuelPct: 15, epgPct: 10, warRiskPerKg: 8, transitDays, notes: 'DDP only. Customs duties, VAT & fees excluded.' };
+}
+
+const aramexBreaks = {
+  KSA:     [{upTo:0.5,price:35.66},{upTo:1,price:39.48},{upTo:1.5,price:43.32},{upTo:2,price:47.13},{upTo:2.5,price:50.95},{upTo:3,price:54.77},{upTo:3.5,price:58.59},{upTo:4,price:63.69},{upTo:4.5,price:67.51},{upTo:5,price:71.33},{upTo:5.5,price:76.42},{upTo:6,price:81.52},{upTo:6.5,price:86.62},{upTo:7,price:91.71},{upTo:7.5,price:96.81},{upTo:8,price:101.91},{upTo:8.5,price:107.00},{upTo:9,price:112.10},{upTo:9.5,price:117.20},{upTo:10,price:122.29}],
+  Kuwait:  [{upTo:0.5,price:38.17},{upTo:1,price:43.43},{upTo:1.5,price:48.71},{upTo:2,price:53.97},{upTo:2.5,price:59.24},{upTo:3,price:65.82},{upTo:3.5,price:71.08},{upTo:4,price:76.35},{upTo:4.5,price:81.61},{upTo:5,price:86.88},{upTo:5.5,price:93.46},{upTo:6,price:100.04},{upTo:6.5,price:106.62},{upTo:7,price:113.20},{upTo:7.5,price:119.78},{upTo:8,price:126.36},{upTo:8.5,price:132.94},{upTo:9,price:139.52},{upTo:9.5,price:146.10},{upTo:10,price:152.68}],
+  Qatar:   [{upTo:0.5,price:28.95},{upTo:1,price:35.53},{upTo:1.5,price:42.12},{upTo:2,price:48.71},{upTo:2.5,price:55.29},{upTo:3,price:61.87},{upTo:3.5,price:69.77},{upTo:4,price:76.35},{upTo:4.5,price:82.93},{upTo:5,price:89.51},{upTo:5.5,price:97.40},{upTo:6,price:105.30},{upTo:6.5,price:113.20},{upTo:7,price:121.09},{upTo:7.5,price:128.99},{upTo:8,price:136.89},{upTo:8.5,price:144.78},{upTo:9,price:152.68},{upTo:9.5,price:160.58},{upTo:10,price:168.47}],
+  Bahrain: [{upTo:0.5,price:30.27},{upTo:1,price:35.53},{upTo:1.5,price:40.80},{upTo:2,price:47.39},{upTo:2.5,price:52.66},{upTo:3,price:57.92},{upTo:3.5,price:63.19},{upTo:4,price:69.77},{upTo:4.5,price:75.03},{upTo:5,price:80.30},{upTo:5.5,price:86.88},{upTo:6,price:93.46},{upTo:6.5,price:100.04},{upTo:7,price:106.62},{upTo:7.5,price:113.20},{upTo:8,price:119.78},{upTo:8.5,price:126.36},{upTo:9,price:132.94},{upTo:9.5,price:139.52},{upTo:10,price:146.10}],
+  Oman:    [{upTo:0.5,price:30.27},{upTo:1,price:31.59},{upTo:1.5,price:34.22},{upTo:2,price:36.85},{upTo:2.5,price:40.80},{upTo:3,price:43.43},{upTo:3.5,price:46.06},{upTo:4,price:50.02},{upTo:4.5,price:52.66},{upTo:5,price:55.29},{upTo:5.5,price:57.92},{upTo:6,price:60.55},{upTo:6.5,price:63.19},{upTo:7,price:65.82},{upTo:7.5,price:68.45},{upTo:8,price:71.08},{upTo:8.5,price:73.71},{upTo:9,price:76.35},{upTo:9.5,price:78.98},{upTo:10,price:81.61}],
+};
+
+function aramexEntry(breaks, addPer05, transitDays) {
+  return { available: true, weightStep: 0.5, minWeight: 0.5, weightBreaks: breaks, additionalPerStep: addPer05, fuelPct: 15, epgPct: 10, warRiskPerKg: 0, tess: true, transitDays, notes: 'DDU. Customs duties, VAT & fees excluded. TESS applied.' };
+}
+
+const dhlZone1Breaks = [
+  {upTo:0.5,price:50.48},{upTo:1,price:59.58},{upTo:1.5,price:59.58},{upTo:2,price:59.84},{upTo:2.5,price:67.59},{upTo:3,price:75.59},{upTo:3.5,price:83.58},{upTo:4,price:91.58},{upTo:4.5,price:99.57},{upTo:5,price:107.57},{upTo:5.5,price:115.55},{upTo:6,price:123.53},{upTo:6.5,price:131.51},{upTo:7,price:139.49},{upTo:7.5,price:147.47},{upTo:8,price:155.45},{upTo:8.5,price:163.43},{upTo:9,price:171.41},{upTo:9.5,price:179.39},{upTo:10,price:187.37},
+  {upTo:11,price:203.36},{upTo:12,price:219.35},{upTo:13,price:235.34},{upTo:14,price:251.33},{upTo:15,price:267.32},{upTo:16,price:283.28},{upTo:17,price:299.24},{upTo:18,price:315.20},{upTo:19,price:331.16},{upTo:20,price:347.12},{upTo:21,price:363.11},{upTo:22,price:379.10},{upTo:23,price:395.09},{upTo:24,price:411.08},{upTo:25,price:427.07},{upTo:26,price:443.03},{upTo:27,price:458.99},{upTo:28,price:474.95},{upTo:29,price:490.91},{upTo:30,price:506.87},
+  {upTo:40,price:639.00},{upTo:50,price:798.75},{upTo:60,price:958.50},{upTo:70,price:1118.25},
+];
+
+function dhlEntry(transitDays) {
+  return { available: true, weightStep: null, minWeight: 0.5, weightBreaks: dhlZone1Breaks, fuelPct: 30.5, epgPct: 10, warRiskPerKg: 0, goGreenPerKg: 0.53, transitDays, notes: 'DDU. Fuel surcharge 30.5% (March 2026, variable monthly). GoGreen AED 0.53/kg included.' };
+}
+
+const RATES = {
+  p1: { air: { KSA: aramexEntry(aramexBreaks.KSA,5.10,'2–3 days'), Kuwait: aramexEntry(aramexBreaks.Kuwait,6.58,'3–4 days'), Qatar: aramexEntry(aramexBreaks.Qatar,7.90,'3–4 days'), Bahrain: aramexEntry(aramexBreaks.Bahrain,6.58,'2–3 days'), Oman: aramexEntry(aramexBreaks.Oman,2.63,'3–4 days') } },
+  p2: { air: { KSA: dhlEntry('1–2 days'), Kuwait: dhlEntry('1–2 days'), Qatar: dhlEntry('1–2 days'), Bahrain: dhlEntry('1–2 days'), Oman: dhlEntry('1–2 days') } },
+  p3: { air: { KSA: naqelAirEntry('KSA',6.25,'2–3 days'), Bahrain: naqelAirEntry('Bahrain',6.25,'2–3 days'), Kuwait: naqelAirEntry('Kuwait',7.81,'2–3 days'), Qatar: naqelAirEntry('Qatar',7.81,'2–3 days'), Oman: NA } },
+};
+
+const ROAD_RATES = {
+  KSA:     { available: true, weightStep: 0.5, minWeight: 0.5, fuelPct: 0, epgPct: 0, warRiskPerKg: 0, additionalPerStep: 4.24, transitDays: '3–5 days', notes: 'Customs duties, VAT & fees excluded.', weightBreaks: [{upTo:0.5,price:29.90},{upTo:1,price:30.87},{upTo:1.5,price:31.92},{upTo:2,price:32.90},{upTo:2.5,price:33.93},{upTo:3,price:34.92},{upTo:3.5,price:35.95},{upTo:4,price:36.94},{upTo:4.5,price:37.97},{upTo:5,price:38.95}] },
+  Bahrain: { available: true, weightStep: 0.5, minWeight: 0.5, fuelPct: 0, epgPct: 0, warRiskPerKg: 0, additionalPerStep: 2.83, transitDays: '3–5 days', notes: 'Customs duties, VAT & fees excluded.', weightBreaks: [{upTo:0.5,price:23.08},{upTo:1,price:23.08},{upTo:1.5,price:23.08},{upTo:2,price:23.08},{upTo:2.5,price:23.08},{upTo:3,price:23.08},{upTo:3.5,price:23.08},{upTo:4,price:23.08},{upTo:4.5,price:23.08},{upTo:5,price:23.08}] },
+  Kuwait:  { available: true, weightStep: 0.5, minWeight: 0.5, fuelPct: 0, epgPct: 0, warRiskPerKg: 0, additionalPerStep: 2.83, transitDays: '4–6 days', notes: 'Customs duties, VAT & fees excluded.', weightBreaks: [{upTo:0.5,price:34.63},{upTo:1,price:34.63},{upTo:1.5,price:34.63},{upTo:2,price:34.63},{upTo:2.5,price:34.63},{upTo:3,price:34.63},{upTo:3.5,price:34.63},{upTo:4,price:34.63},{upTo:4.5,price:34.63},{upTo:5,price:34.63}] },
+  Oman:    { available: true, weightStep: 0.5, minWeight: 0.5, fuelPct: 0, epgPct: 0, warRiskPerKg: 0, additionalPerStep: 3.13, transitDays: '3–5 days', notes: 'Customs duties, VAT & fees excluded.', weightBreaks: [{upTo:0.5,price:31.25},{upTo:1,price:31.25},{upTo:1.5,price:34.38},{upTo:2,price:34.38},{upTo:2.5,price:37.50},{upTo:3,price:37.50},{upTo:3.5,price:40.63},{upTo:4,price:40.63},{upTo:4.5,price:43.75},{upTo:5,price:43.75},{upTo:5.5,price:46.88},{upTo:6,price:46.88},{upTo:6.5,price:50.00},{upTo:7,price:50.00},{upTo:7.5,price:53.13},{upTo:8,price:53.13},{upTo:8.5,price:56.25},{upTo:9,price:56.25},{upTo:9.5,price:59.38},{upTo:10,price:59.38}] },
+  Qatar:   NA,
+};
+
+function computePrice(rate, actualKg) {
+  if (!rate.available) return null;
+  const breaks = [...rate.weightBreaks].sort((a,b) => a.upTo - b.upTo);
+  const maxBreak = breaks[breaks.length - 1];
+  const minW = rate.minWeight || 0.5;
+  let cw;
+  if (rate.weightStep) {
+    cw = Math.max(Math.ceil(actualKg / rate.weightStep) * rate.weightStep, minW);
+  } else {
+    cw = Math.max(actualKg, minW);
+    const nextBreak = breaks.find(b => b.upTo >= cw);
+    cw = nextBreak ? nextBreak.upTo : maxBreak.upTo;
+  }
+  let base = 0;
+  const matched = breaks.find(b => cw <= b.upTo);
+  if (matched) {
+    base = matched.price;
+  } else if (rate.additionalPerStep && rate.weightStep) {
+    const stepsAbove = Math.ceil((cw - maxBreak.upTo) / rate.weightStep);
+    base = maxBreak.price + stepsAbove * rate.additionalPerStep;
+  } else {
+    base = maxBreak.price;
+  }
+  const fuelCost    = base * ((rate.fuelPct  || 0) / 100);
+  const epgCost     = (base + fuelCost) * ((rate.epgPct || 0) / 100);
+  const warRiskCost = cw * (rate.warRiskPerKg || 0);
+  const goGreenCost = cw * (rate.goGreenPerKg || 0);
+  let tessCost = 0;
+  if (rate.tess) {
+    const tessUSD = cw <= 4 ? 2.00 : 2.00 + (cw - 4) * 0.50;
+    tessCost = tessUSD * 3.67;
+  }
+  const total = base + fuelCost + epgCost + warRiskCost + goGreenCost + tessCost;
+  return { base, fuelCost, epgCost, warRiskCost, goGreenCost, tessCost, total, chargeableWeight: cw };
+}
+
+function customsTypeColor(type) {
+  return type === 'duty' ? '#dc2626' : type === 'vat' ? '#ea580c' : type === 'export' ? '#4f46e5' : '#0369a1';
+}
+
+function exRenderPriceCard(rate, result, title, dot, isBest, svcType, customs) {
+  const isUnavail = result === null;
+  let html = `<div class="provider-card ${isBest ? 'best' : ''} ${isUnavail ? 'unavailable' : ''}">`;
+  html += `<div class="provider-header">
+    <div class="provider-name">${dot ? `<div class="provider-dot ${dot}"></div>` : ''}${title}</div>
+    ${isBest ? '<span class="best-badge">⭐ Best Price</span>' : ''}
+  </div><div class="provider-body">`;
+
+  if (isUnavail) {
+    const reason = (exDest === 'Qatar' && svcType === 'road') ? 'Road service not available to Qatar' : 'Not available for this route';
+    html += `<div class="unavailable-msg"><div class="icon">⏳</div><p>${reason}</p></div>`;
+  } else {
+    const cw = result.chargeableWeight;
+    const grandTotal = result.total + (customs ? customs.total : 0);
+
+    html += `<div>
+      <span class="price-currency">AED </span>
+      <span class="price-main">${fmtN(grandTotal)}</span>
+      <div class="price-sub">${customs ? 'Freight + Customs' : 'Freight total'} · ${cw} kg chargeable</div>
+    </div>`;
+
+    // Freight section
+    html += `<div class="breakdown-mini" style="margin-top:14px;">
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#aaa;margin-bottom:6px;">✈️ Freight Charges</div>
+      <div class="breakdown-mini-row"><span>Base freight</span><span class="val">AED ${fmtN(result.base)}</span></div>`;
+    if (result.fuelCost > 0)    html += `<div class="breakdown-mini-row"><span>Fuel surcharge (${rate.fuelPct}%)</span><span class="val extra">AED ${fmtN(result.fuelCost)}</span></div>`;
+    if (result.epgCost > 0)     html += `<div class="breakdown-mini-row"><span>EPG / Integrator (${rate.epgPct}%)</span><span class="val extra">AED ${fmtN(result.epgCost)}</span></div>`;
+    if (result.warRiskCost > 0) html += `<div class="breakdown-mini-row"><span>War risk surcharge</span><span class="val extra">AED ${fmtN(result.warRiskCost)}</span></div>`;
+    if (result.goGreenCost > 0) html += `<div class="breakdown-mini-row"><span>GoGreen Plus</span><span class="val extra">AED ${fmtN(result.goGreenCost)}</span></div>`;
+    if (result.tessCost > 0)    html += `<div class="breakdown-mini-row"><span>TESS surcharge</span><span class="val extra">AED ${fmtN(result.tessCost)}</span></div>`;
+    html += `<div class="breakdown-mini-row" style="font-weight:800;border-top:2px solid #e8e8e8;margin-top:4px;padding-top:6px;">
+      <span>Freight Total</span><span class="val">AED ${fmtN(result.total)}</span></div>`;
+    html += `</div>`;
+
+    // Customs section
+    if (customs) {
+      html += `<div class="breakdown-mini" style="margin-top:8px;background:#fff8f0;">
+        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#aaa;margin-bottom:6px;">
+          🧾 Customs & Duties ${customs.isDDP ? '<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:10px;font-size:9px;margin-left:4px;">DDP</span>' : '<span style="background:#e0f2fe;color:#0369a1;padding:1px 6px;border-radius:10px;font-size:9px;margin-left:4px;">DDU</span>'}
+        </div>`;
+      if (customs.items.length === 0) {
+        html += `<div style="font-size:12px;color:#16a34a;padding:4px 0;">✅ No customs charges apply (below threshold)</div>`;
+      } else {
+        customs.items.forEach(item => {
+          const col = customsTypeColor(item.type);
+          html += `<div class="breakdown-mini-row">
+            <span style="color:#555;">${item.label}</span>
+            <span class="val" style="color:${col}">AED ${fmtN(item.amount)}</span>
+          </div>`;
+        });
+      }
+      html += `<div class="breakdown-mini-row" style="font-weight:800;border-top:2px solid #fde68a;margin-top:4px;padding-top:6px;">
+        <span>Customs Total</span><span class="val" style="color:#92400e;">AED ${fmtN(customs.total)}</span></div>`;
+      html += `</div>`;
+
+      // Grand total bar
+      html += `<div style="margin-top:8px;background:#1a1a2e;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:800;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.5px;">Grand Total</span>
+        <span style="font-size:20px;font-weight:900;color:#f9a825;">AED ${fmtN(grandTotal)}</span>
+      </div>`;
+
+      if (customs.isAboveThreshold) {
+        html += `<div style="margin-top:8px;background:#fee2e2;border-radius:8px;padding:8px 12px;font-size:11px;color:#991b1b;line-height:1.6;">
+          ⚠️ <strong>High-value shipment</strong> — customs duties & fees applied.
+          ${customs.isDDP ? 'Naqel delivers DDP.' : 'DDU: duties payable by consignee.'}
+        </div>`;
+      } else {
+        html += `<div style="margin-top:8px;background:#dcfce7;border-radius:8px;padding:7px 12px;font-size:11px;color:#166534;">
+          ✅ Below duty threshold (AED ${fmtN(customs.thresholdAED)}) — no import duties.
+        </div>`;
+      }
+    }
+
+    const tClass = svcType === 'road' ? 'transit-road' : 'transit-air';
+    const tIcon  = svcType === 'road' ? '🚛' : '✈️';
+    html += `<div class="transit-tag ${tClass}" style="margin-top:10px;">${tIcon} Transit: ${rate.transitDays}</div>`;
+    if (rate.notes) html += `<div style="margin-top:6px;font-size:11px;color:#aaa;line-height:1.5;">${rate.notes}</div>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+let exServiceType = 'road';
+let exDest = '';
+
+function exSetService(type) {
+  exServiceType = type;
+  document.getElementById('btn_road').classList.toggle('active', type === 'road');
+  document.getElementById('btn_road').classList.toggle('road', type === 'road');
+  document.getElementById('btn_air').classList.toggle('active', type === 'air');
+  document.getElementById('btn_air').classList.toggle('air', type === 'air');
+  document.getElementById('carrier-field').style.display = type === 'road' ? 'none' : '';
+}
+
+function exCalculate() {
+  exDest           = document.getElementById('sel_dest').value;
+  const weight     = parseFloat(document.getElementById('inp_weight').value);
+  const declAED    = parseFloat(document.getElementById('inp_value').value) || 0;
+  const carrierSel = document.getElementById('sel_carrier').value;
+
+  if (!exDest)             { showToast('⚠️ Please select a destination'); return; }
+  if (!weight || weight <= 0) { showToast('⚠️ Please enter a valid weight'); return; }
+
+  const destInfo = DESTINATIONS[exDest];
+  let html = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+    <div style="font-size:15px;font-weight:800;color:#1a1a2e;">
+      ${destInfo.flag} UAE → ${destInfo.label}
+      <span style="font-weight:400;color:#aaa;font-size:13px;margin-left:6px">
+        via ${exServiceType === 'road' ? '🚛 Road' : '✈️ Air'} · ${weight} KG
+        ${declAED > 0 ? '· AED ' + declAED.toFixed(2) + ' declared' : ''}
+      </span>
+    </div>
+  </div>`;
+
+  if (exServiceType === 'road') {
+    const roadRate   = ROAD_RATES[exDest] || NA;
+    const roadResult = computePrice(roadRate, weight);
+    const roadCustoms = declAED > 0 ? computeCustoms(exDest, 'p1', declAED, roadResult ? roadResult.total : 0) : null;
+    html += `<div class="results-grid" style="grid-template-columns:1fr 1fr;">`;
+    html += exRenderPriceCard(roadRate, roadResult, '🚛 By Road', null, false, 'road', roadCustoms);
+    html += `</div>`;
+    if (!declAED) html += `<div style="background:white;border-radius:12px;padding:14px 20px;margin-top:4px;font-size:12px;color:#aaa;box-shadow:0 1px 4px rgba(0,0,0,0.04);">💡 Enter a <strong>Declared Value</strong> to see customs duties & VAT.</div>`;
+  }
+
+  if (exServiceType === 'air') {
+    const providers = carrierSel === 'all' ? ['p1','p2','p3'] : [carrierSel];
+    const results   = providers.map(pid => {
+      const rate    = RATES[pid].air[exDest];
+      const result  = computePrice(rate, weight);
+      const customs = (result && declAED > 0) ? computeCustoms(exDest, pid, declAED, result.total) : null;
+      const grandTotal = result ? result.total + (customs ? customs.total : 0) : Infinity;
+      return { pid, rate, result, customs, grandTotal };
+    });
+    const avail  = results.filter(r => r.result !== null);
+    let bestPid  = null;
+    if (avail.length > 1) bestPid = avail.reduce((a,b) => a.grandTotal < b.grandTotal ? a : b).pid;
+    html += `<div class="results-grid">`;
+    results.forEach(({ pid, rate, result, customs }) => {
+      const car = CARRIERS[pid];
+      html += exRenderPriceCard(rate, result, car.name, car.dot, pid === bestPid, 'air', customs);
+    });
+    html += `</div>`;
+    if (!declAED) html += `<div style="background:white;border-radius:12px;padding:14px 20px;margin-top:4px;font-size:12px;color:#aaa;box-shadow:0 1px 4px rgba(0,0,0,0.04);">💡 Enter a <strong>Declared Value</strong> to see customs duties & VAT per carrier.</div>`;
+  }
+
+  document.getElementById('ex_results_area').innerHTML = html;
+}
+</script>
+</body>
+</html>
